@@ -1,0 +1,83 @@
+<?php
+header('Content-Type: application/json');
+
+
+/* ตรวจสอบไฟล์ PDF ว่าถูกส่งมาหรือไม่ */
+if(!isset($_FILES['pdf'])){
+    echo json_encode(['success'=>false, 'message'=>'No file uploaded']);
+    exit;
+}
+
+/* path จริงบน server */
+$uploadDir = __DIR__ . '/../../../../save/'; // ปรับ path ให้ถูกต้อง
+
+if(!is_dir($uploadDir)){
+    mkdir($uploadDir, 0777, true); // สร้างโฟลเดอร์ถ้ายังไม่มี
+}
+
+$filename = basename($_FILES['pdf']['name']);
+$targetFile = $uploadDir . $filename;
+
+if(move_uploaded_file($_FILES['pdf']['tmp_name'], $targetFile)){
+    echo json_encode(['success'=>true, 'path'=>'/cremation/save/' . $filename]);
+} else {
+    $error = error_get_last();
+    echo json_encode([
+        'success'=>false, 
+        'message'=>'Failed to save file', 
+        'error'=> $error
+    ]);
+}
+?>
+
+<?php
+header('Content-Type: application/json');
+header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+header("Pragma: no-cache");
+
+/* ตรวจสอบไฟล์ */
+if (!isset($_FILES['pdf']) || $_FILES['pdf']['error'] !== UPLOAD_ERR_OK) {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Upload failed'
+    ]);
+    exit;
+}
+
+/* ตรวจชนิดไฟล์ */
+$finfo = finfo_open(FILEINFO_MIME_TYPE);
+$mime  = finfo_file($finfo, $_FILES['pdf']['tmp_name']);
+finfo_close($finfo);
+
+if ($mime !== 'application/pdf') {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Only PDF allowed'
+    ]);
+    exit;
+}
+
+/* path จริงบน server */
+$uploadDir = __DIR__ . '/../../../../save/';
+
+if (!is_dir($uploadDir)) {
+    mkdir($uploadDir, 0777, true);
+}
+
+/* เปลี่ยนชื่อไฟล์ ป้องกัน cache */
+$newName = 'receipt_' . time() . '_' . uniqid() . '.pdf';
+$target  = $uploadDir . $newName;
+
+/* ย้ายไฟล์ */
+if (move_uploaded_file($_FILES['pdf']['tmp_name'], $target)) {
+    echo json_encode([
+        'success' => true,
+        'path' => '/cremation/save/' . $newName
+    ]);
+} else {
+    echo json_encode([
+        'success' => false,
+        'message' => 'Failed to save file'
+    ]);
+}
+?>

@@ -1,0 +1,20 @@
+[05-Jan-2026 14:38:21 Asia/Bangkok] PHP Warning:  require_once(C:\Users\Lenovo\Downloads\cremation\backend\function\payment/../../vendor/autoload.php): Failed to open stream: No such file or directory in C:\Users\Lenovo\Downloads\cremation\backend\function\payment\receipt_pdf.php on line 2
+[05-Jan-2026 14:38:21 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Failed opening required 'C:\Users\Lenovo\Downloads\cremation\backend\function\payment/../../vendor/autoload.php' (include_path='.;C:\php\pear') in C:\Users\Lenovo\Downloads\cremation\backend\function\payment\receipt_pdf.php:2
+Stack trace:
+#0 {main}
+  thrown in C:\Users\Lenovo\Downloads\cremation\backend\function\payment\receipt_pdf.php on line 2
+[05-Jan-2026 14:38:30 Asia/Bangkok] PHP Warning:  require_once(C:\Users\Lenovo\Downloads\cremation\backend\function\payment/../../vendor/autoload.php): Failed to open stream: No such file or directory in C:\Users\Lenovo\Downloads\cremation\backend\function\payment\receipt_pdf.php on line 2
+[05-Jan-2026 14:38:30 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Failed opening required 'C:\Users\Lenovo\Downloads\cremation\backend\function\payment/../../vendor/autoload.php' (include_path='.;C:\php\pear') in C:\Users\Lenovo\Downloads\cremation\backend\function\payment\receipt_pdf.php:2
+Stack trace:
+#0 {main}
+  thrown in C:\Users\Lenovo\Downloads\cremation\backend\function\payment\receipt_pdf.php on line 2
+[05-Jan-2026 14:44:01 Asia/Bangkok] PHP Warning:  require_once(C:\Users\Lenovo\Downloads\cremation\backend\function\payment/../../vendor/autoload.php): Failed to open stream: No such file or directory in C:\Users\Lenovo\Downloads\cremation\backend\function\payment\receipt_pdf.php on line 2
+[05-Jan-2026 14:44:01 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Failed opening required 'C:\Users\Lenovo\Downloads\cremation\backend\function\payment/../../vendor/autoload.php' (include_path='.;C:\php\pear') in C:\Users\Lenovo\Downloads\cremation\backend\function\payment\receipt_pdf.php:2
+Stack trace:
+#0 {main}
+  thrown in C:\Users\Lenovo\Downloads\cremation\backend\function\payment\receipt_pdf.php on line 2
+[05-Jan-2026 14:44:46 Asia/Bangkok] PHP Warning:  require_once(C:\Users\Lenovo\Downloads\cremation\backend\function\payment/../../vendor/autoload.php): Failed to open stream: No such file or directory in C:\Users\Lenovo\Downloads\cremation\backend\function\payment\receipt_pdf.php on line 2
+[05-Jan-2026 14:44:46 Asia/Bangkok] PHP Fatal error:  Uncaught Error: Failed opening required 'C:\Users\Lenovo\Downloads\cremation\backend\function\payment/../../vendor/autoload.php' (include_path='.;C:\php\pear') in C:\Users\Lenovo\Downloads\cremation\backend\function\payment\receipt_pdf.php:2
+Stack trace:
+#0 {main}
+  thrown in C:\Users\Lenovo\Downloads\cremation\backend\function\payment\receipt_pdf.php on line 2

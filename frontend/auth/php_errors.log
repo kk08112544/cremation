@@ -1,0 +1,2 @@
+[12-Jan-2026 08:24:10 Asia/Bangkok] PHP Notice:  session_start(): ps_files_cleanup_dir: opendir(C:\Windows\temp) failed: No such file or directory (2) in C:\Users\Lenovo\Downloads\cremation\frontend\auth\login.php on line 2
+[06-Mar-2026 14:19:28 Asia/Bangkok] PHP Notice:  session_start(): ps_files_cleanup_dir: opendir(C:\Windows\temp) failed: No such file or directory (2) in C:\Users\Lenovo\Downloads\cremation\frontend\auth\login.php on line 2
