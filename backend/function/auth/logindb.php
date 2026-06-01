@@ -1,7 +1,7 @@
 <?php
 include (__DIR__ . '/../../connection/conndb.php');
 
-  // เริ่ม session
+// เริ่ม session
 session_set_cookie_params([
     'path' => '/',
     'httponly' => true
@@ -21,16 +21,15 @@ $password  = $_POST['password'] ?? '';
 // ตรวจสอบค่าว่าง
 if (empty($cardPhone) || empty($password)) {
     $_SESSION['error'] = 'กรุณากรอกข้อมูลให้ครบ';
-     header("Location: ../../../frontend/auth/login.php");
+    header("Location: ../../../frontend/auth/login.php");
     exit;
 }
 
 // ค้นหาผู้ใช้
-$sql ="SELECT *
-        FROM users 
+$sql = "SELECT *
+        FROM users
         WHERE (idCard = ? OR phoneNumber = ?)
           AND deletedAt IS NULL";
-
 
 $params = [$cardPhone, $cardPhone];
 
@@ -48,28 +47,29 @@ if ($row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC)) {
     // ตรวจสอบรหัสผ่าน
     if (password_verify($password, $row['password'])) {
 
-         session_regenerate_id(true);
-        $_SESSION['user_id']   = $row['id'];
-        if($row['firstName'] && $row['lastName'] ==='แอดมินหลัก'){
+        session_regenerate_id(true);
+        $_SESSION['user_id'] = $row['id'];
+
+        if ($row['firstName'] && $row['lastName'] === 'แอดมินหลัก') {
             $_SESSION['fullname'] = $row['firstName'] . ' ' . $row['lastName'];
-        }else{
-             $_SESSION['fullname'] = $row['title']. ' ' . $row['firstName'] . ' ' . $row['lastName'];
+        } else {
+            $_SESSION['fullname'] = $row['title'] . ' ' . $row['firstName'] . ' ' . $row['lastName'];
         }
-       
-        $_SESSION['role'] = $row['role'];
-           $_SESSION['success'] = 'เข้าสู่ระบบสำเร็จ';
+
+        $_SESSION['role']    = $row['role'];
+        $_SESSION['success'] = 'เข้าสู่ระบบสำเร็จ';
 
         header("Location: ../../../frontend/dashboard/dashboard.php");
         exit();
     } else {
         $_SESSION['error'] = 'รหัสผ่านไม่ถูกต้อง';
-     header("Location: ../../../frontend/auth/login.php");
-    exit;
+        header("Location: ../../../frontend/auth/login.php");
+        exit;
     }
 
 } else {
-     $_SESSION['error'] = 'ไม่พบผู้ใช้';
-     header("Location: ../../../frontend/auth/login.php");
+    $_SESSION['error'] = 'ไม่พบผู้ใช้';
+    header("Location: ../../../frontend/auth/login.php");
     exit;
 }
 

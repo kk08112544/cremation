@@ -1,0 +1,216 @@
+<?php
+/* ================== CONNECT DB ================== */
+include __DIR__ . '/../../backend/connection/conndb.php';
+
+session_set_cookie_params([
+    'path' => '/',
+    'httponly' => true
+]);
+session_start();
+
+if (!isset($_SESSION['user_id'])) {
+    header("Location: /frontend/auth/login.php");
+    exit;
+}
+
+if ($conn === false) {
+    die("<pre>" . print_r(sqlsrv_errors(), true) . "</pre>");
+}
+
+/* ================== YEAR ================== */
+$currentYear = date('Y'); // ปีปัจจุบัน (ค.ศ.)
+
+// default year = 2026
+$year = isset($_GET['year']) && is_numeric($_GET['year'])
+    ? (int)$_GET['year']
+    : 2026;
+
+
+
+    ///// CHART //////.
+/* ================== CREATED ================== */
+$sqlCreated = "
+    SELECT MONTH(createdAt) AS month, COUNT(*) AS total
+    FROM Member
+    WHERE YEAR(createdAt) = ? AND deletedAt IS NULL
+    GROUP BY MONTH(createdAt)
+";
+$stmtCreated = sqlsrv_prepare($conn, $sqlCreated, [$year]);
+sqlsrv_execute($stmtCreated);
+
+$createdPerMonth = array_fill(1, 12, 0);
+while ($row = sqlsrv_fetch_array($stmtCreated, SQLSRV_FETCH_ASSOC)) {
+    $createdPerMonth[(int)$row['month']] = (int)$row['total'];
+}
+
+/* ================== Payment ================== */
+$sqlPayment = "
+    SELECT MONTH(createdAt) AS month,  COUNT(bodyID) * 20 AS total
+    FROM bodyPassPay
+    WHERE deletedAt IS NULL
+      AND YEAR(createdAt) = ?
+    GROUP BY MONTH(createdAt)
+";
+$stmtPayment = sqlsrv_prepare($conn, $sqlPayment, [$year]);
+sqlsrv_execute($stmtPayment);
+
+$paymentPerMonth = array_fill(1, 12, 0);
+while ($row = sqlsrv_fetch_array($stmtPayment, SQLSRV_FETCH_ASSOC)) {
+    $paymentPerMonth[(int)$row['month']] = (int)$row['total'];
+}
+
+/* ================== ลาออก ================== */
+
+$sqlRetire = "
+   SELECT MONTH(terminatedAt) AS month, COUNT(*) AS total
+    FROM Member
+    WHERE YEAR(terminatedAt) = ? AND deletedAt IS NULL AND status = 'ลาออก'
+    GROUP BY MONTH(terminatedAt)
+
+";
+$stmtRetire = sqlsrv_prepare($conn, $sqlRetire, [$year]);
+sqlsrv_execute($stmtRetire);
+
+$retiredPerMonth = array_fill(1, 12, 0);
+while ($row = sqlsrv_fetch_array($stmtRetire, SQLSRV_FETCH_ASSOC)) {
+    $retiredPerMonth[(int)$row['month']] = (int)$row['total'];
+}
+
+
+
+/* ================== ตัดออก ================== */
+
+$sqlCut = "
+   SELECT MONTH(terminatedAt) AS month, COUNT(*) AS total
+    FROM Member
+    WHERE YEAR(terminatedAt) = ? AND deletedAt IS NULL AND status = 'ตัดออก'
+    GROUP BY MONTH(terminatedAt)
+
+";
+$stmtCut = sqlsrv_prepare($conn, $sqlCut, [$year]);
+sqlsrv_execute($stmtCut);
+
+$cutedPerMonth = array_fill(1, 12, 0);
+while ($row = sqlsrv_fetch_array($stmtCut, SQLSRV_FETCH_ASSOC)) {
+    $cutedPerMonth[(int)$row['month']] = (int)$row['total'];
+}
+
+
+
+
+
+/* ================== SEX BAR CHART ================== */
+$sqlSex = "
+    SELECT sex, COUNT(*) AS total
+    FROM Member
+    WHERE YEAR(createdAt) >=2002 AND YEAR(createdAt)<=?
+      AND deletedAt IS NULL
+    GROUP BY sex
+";
+
+$stmtSex = sqlsrv_prepare($conn, $sqlSex, [$year]);
+sqlsrv_execute($stmtSex);
+
+$sexCount = [
+    'male' => 0,
+    'female' => 0
+];
+
+while ($row = sqlsrv_fetch_array($stmtSex, SQLSRV_FETCH_ASSOC)) {
+    if ($row['sex'] === 'male') {
+        $sexCount['male'] = (int)$row['total'];
+    } elseif ($row['sex'] === 'female') {
+        $sexCount['female'] = (int)$row['total'];
+    }
+}
+
+
+/* ================== DEATH PER MONTH ================== */
+$sqlDeath = "
+   SELECT MONTH(deathAt) AS month, COUNT(*) AS total
+    FROM PassMember pm INNER JOIN Member m ON pm.memberIdDeath = m.id
+    WHERE  m.deletedAt IS NULL AND
+      YEAR(pm.deathAt) = ? 
+    GROUP BY MONTH(pm.deathAt)
+
+";
+$stmtDeath = sqlsrv_prepare($conn, $sqlDeath, [$year]);
+sqlsrv_execute($stmtDeath);
+
+$deathPerMonth = array_fill(1, 12, 0);
+while ($row = sqlsrv_fetch_array($stmtDeath, SQLSRV_FETCH_ASSOC)) {
+    $deathPerMonth[(int)$row['month']] = (int)$row['total'];
+}
+
+
+
+/* ================== SUMMARY COUNTS ================== */
+
+/* สมาชิกทั้งหมด (ยังไม่ลบ) */
+$sqlTotal = "SELECT COUNT(*) AS total FROM Member WHERE  deletedAt IS NULL";
+$stmtTotal = sqlsrv_query($conn, $sqlTotal);
+$totalMember = sqlsrv_fetch_array($stmtTotal, SQLSRV_FETCH_ASSOC)['total'];
+
+
+/* สมาชิกที่ถูกลบ */
+$sqlDeletedTotal = "SELECT COUNT(*) AS total FROM Member WHERE deletedAt IS NOT NULL";
+$stmtDeletedTotal = sqlsrv_query($conn, $sqlDeletedTotal);
+$totalDeleted = sqlsrv_fetch_array($stmtDeletedTotal, SQLSRV_FETCH_ASSOC)['total'];
+
+
+/* สมาชิกที่มรณะภาพ */ 
+
+$sqlDeath = "SELECT COUNT(*) AS total FROM PassMember pm INNER JOIN Member m ON pm.memberIdDeath = m.id WHERE m.deletedAt IS NULL  ";
+$stmlDeath = sqlsrv_query($conn,$sqlDeath);
+$totalDeath = sqlsrv_fetch_array($stmlDeath,SQLSRV_FETCH_ASSOC)['total'];
+
+/* สมาชิกที่อยู่ในสถานะปกติ */ 
+$sqlNormal = "SELECT COUNT(*) AS total FROM Member WHERE deletedAt IS NULL AND status='ปกติ'";
+$stmlNormal = sqlsrv_query($conn,$sqlNormal);
+$totalNormal = sqlsrv_fetch_array($stmlNormal,SQLSRV_FETCH_ASSOC)['total'];
+
+/* สมาชิกที่อยู่ในสถานะลาออก */ 
+$sqlRetire = "SELECT COUNT(*) AS total FROM Member WHERE deletedAt IS NULL AND status='ลาออก'";
+$stmlRetire = sqlsrv_query($conn,$sqlRetire);
+$totalRetire = sqlsrv_fetch_array($stmlRetire,SQLSRV_FETCH_ASSOC)['total'];
+
+
+/* สมาชิกที่อยู่ในสถานะตัดออก */ 
+$sqlCut = "SELECT COUNT(*) AS total FROM Member WHERE deletedAt IS NULL AND status='ตัดออก'";
+$stmlCut  = sqlsrv_query($conn,$sqlCut );
+$totalCut  = sqlsrv_fetch_array($stmlCut ,SQLSRV_FETCH_ASSOC)['total'];
+
+
+/* =========== Summary Count Goverment Type ================= */
+
+/* สมาชิกที่เป็นข้าราชการ */ 
+$sqlGovOfficer = "SELECT  COUNT(*) AS total FROM Member WHERE govType='ข้าราชการ' AND deletedAt IS NULL";
+$stmlGovOfficer = sqlsrv_query($conn,$sqlGovOfficer);
+$totalGovOfficer = sqlsrv_fetch_array($stmlGovOfficer,SQLSRV_FETCH_ASSOC)['total'];
+
+/* สมาชิกที่เป็นลูกจ้างประจำ */ 
+$sqlPermanentEmployee = "SELECT  COUNT(*) AS total FROM Member WHERE govType='ลูกจ้างประจำ' AND deletedAt IS NULL";
+$stmlPermanentEmployee = sqlsrv_query($conn,$sqlPermanentEmployee);
+$totalPermanentEmployee = sqlsrv_fetch_array($stmlPermanentEmployee,SQLSRV_FETCH_ASSOC)['total'];
+
+/* สมาชิกที่เป็นพนักงานราชการ */
+$sqlGovEmployee = "SELECT COUNT(*) AS total FROM Member WHERE govType = 'พนักงานราชการ' AND deletedAt IS NULL";
+$stmlGovEmployee = sqlsrv_query($conn,$sqlGovEmployee);
+$totalGovEmployee = sqlsrv_fetch_array($stmlGovEmployee,SQLSRV_FETCH_ASSOC)['total'];
+
+/* สมาชิกที่เป็นข้าราชการบำนาญ */
+$sqlPensioner = "SELECT COUNT(*) AS total FROM Member WHERE govType = 'ข้าราชการบำนาญ' AND deletedAt IS NULL";
+$stmlPensioner = sqlsrv_query($conn,$sqlPensioner);
+$totalPensioner = sqlsrv_fetch_array($stmlPensioner,SQLSRV_FETCH_ASSOC)['total'];
+
+/* สมาชิกที่เป็นลูกจ้างประจำบำเหน็จรายเดือน */
+$sqlPerEmpMon = "SELECT COUNT(*) AS total FROM Member WHERE govType = 'ลูกจ้างประจำบำเหน็จรายเดือน' AND deletedAt IS NULL";
+$stmlPerEmpMon = sqlsrv_query($conn,$sqlPerEmpMon);
+$totalPerEmpMon = sqlsrv_fetch_array($stmlPerEmpMon,SQLSRV_FETCH_ASSOC)['total'];
+
+/* สมาชิกนอกราชการ */
+$sqlNonGov = "SELECT COUNT(*) AS total FROM Member WHERE govType = 'สมาชิกนอกราชการ' AND deletedAt IS NULL";
+$stmlNonGov = sqlsrv_query($conn,$sqlNonGov);
+$totalNonGov = sqlsrv_fetch_array($stmlNonGov,SQLSRV_FETCH_ASSOC)['total'];
+
+?>

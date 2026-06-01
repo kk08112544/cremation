@@ -5,7 +5,7 @@ userName=suwarakk
 passWord=08112001
 
 # ===== LOCAL =====
-#serverName=DESKTOP-FJDU22M\SQLEXPRESS
+#serverName=LAPTOP-FJ5QC0G5\SQLEXPRESS
 #dbName=Cremation
 #userName=suwarakk
 #passWord=08112001

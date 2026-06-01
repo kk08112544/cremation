@@ -36,5 +36,4 @@ $conn = sqlsrv_connect($serverName, $connectionInfo);
 if ($conn === false) {
     die("<pre>" . print_r(sqlsrv_errors(), true) . "</pre>");
 }
-
 ?>
